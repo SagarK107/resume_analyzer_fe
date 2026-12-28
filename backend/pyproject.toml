@@ -1,0 +1,59 @@
+[project]
+name = "matchlens-backend"
+version = "0.1.0"
+description = "MatchLens API: scores a resume against a job description, with evidence"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.2",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# New migrations start empty; keep the op and sa imports for hand-written ones.
+"app/db/migrations/versions/*.py" = ["F401"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.alembic]
+script_location = "%(here)s/app/db/migrations"
+prepend_sys_path = ["."]
+file_template = "%%(year)d%%(month).2d%%(day).2d_%%(hour).2d%%(minute).2d_%%(slug)s"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_fix"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
